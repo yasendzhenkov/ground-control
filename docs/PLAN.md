@@ -116,7 +116,7 @@ Back-end refinement (cleanup + asteroid-feed functions, kill-a-replica test, X-r
 1. **Flight stage:** gunners shoot, engineers fix, roles swap at half time. *Replaced 28 Nov by the ship voyage (GAME.md stage 2); Flight is deleted.*
 2. **5-minute game in the 8-minute slot:** stays 5 minutes; we have some leeway on time.
 3. **Faces (changed 27 Nov, late):** 2D. The selfie is drawn flat on a round head, in every stage, on a pixel-art body. (3D heads were built and then dropped.)
-4. **Ship layout (changed 28 Nov, Tal):** the game uses Ship design V1 and its floor plan, nose to the right (`src/game-server/public/ship`), in place of the upright rocket plan of 27 Nov. The V1 plan was traced from a reference image that was never recorded: **source not recorded, to be confirmed by Tal (stated in the README, section 9)** (see `src/game-server/public/ship/README.md`, "Layout and source").
+4. **Ship layout (changed 28 Nov, Tal):** the game uses Ship design V1 and its floor plan, nose to the right (`src/game-server/public/ship`), in place of the upright rocket plan of 27 Nov. The V1 plan is our own: Tal drew it himself, with Claude's help (confirmed by Tal, 14 Dec 2026); the design-tool caption "traced from image" refers to his own drawing, not an outside image (see `src/game-server/public/ship/README.md`, "Layout and source").
 5. **Azure account:** first Yasen's; now **Tal's** (CONTEXT.md 18). The handout requires ONE member's subscription; we do not split across two.
 6. **Group:** the two of us.
 9. **Mobile only (Yasen, 28 Nov):** players use their phones; the only other screen is one big screen on the projector (plus the host page).

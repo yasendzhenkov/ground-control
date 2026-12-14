@@ -39,5 +39,5 @@ After changing the map or furniture, open the demo and run `art.problems` and `s
 
 ## Sources
 
-- **Floor plan:** the first draft (commit `fe00872`), converted from a design-tool export captioned "traced from image". The image is not recorded yet: **source not recorded, to be confirmed by Tal** (details in [`../ship/README.md`](../ship/README.md), "Layout and source").
+- **Floor plan:** the first draft (commit `fe00872`), converted from a design-tool export captioned "traced from image": Tal drew it himself, with Claude's help (confirmed by Tal, 14 Dec 2026); the design-tool caption "traced from image" refers to his own drawing, not an outside image (details in [`../ship/README.md`](../ship/README.md), "Layout and source").
 - **Style:** inspired by FTL: Faster Than Light by Subset Games ([reference board](../../../../docs/design/ftl-references.html)). All art here is drawn by our code; no FTL images or files are included.
