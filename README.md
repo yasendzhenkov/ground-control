@@ -175,7 +175,7 @@ in the host's Azure for Students subscription; the same figures as the portal, b
 | **Total, `ground-control-rg`, 17 days** | **€3.21** | |
 
 Other resource groups in the same subscription are not ours (a CRM for another project, class exercises) and are not
-counted. A one-day fresh-clone test group from earlier cost €0.004. Daily cost of the group while idle is **€0.15** (the
+counted. Cross-check on the Azure for Students credit page (portal › Education, 14 Dec 2026): €82 of €91 credit left, so about €9 used by the whole subscription, which matches Cost Management's €9.03 for all its groups together. A one-day fresh-clone test group from earlier cost €0.004; the 14 Dec submission test group (`gc-submit-test-rg`) had not yet appeared in Cost Management when this was written (its data lags by up to a day). Daily cost of the group while idle is **€0.15** (the
 registry); the rest came from play: 28-29 Nov €0.52-0.54 a day (deploys, tests, rehearsals), 30 Nov €0.06 (the class demo, one
 game with 18 players), then €0.15-0.16 a day. Earlier figures: $1.67 in total at 29 Nov 01:47 (the credit page, from our
 30 Nov deck) and 1.05 for 30 Nov in the budget view. **The submission test of 14 Dec** (a full second deployment in
