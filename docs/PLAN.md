@@ -107,7 +107,7 @@ Both: backup recording, Q&A drill (no AI allowed in the questions).
 - [x] Y8 debrief function (results to Blob Storage) · T7 debrief screen (podium, mole reveal, awards, hero cards)
 - [x] Sound made by code: big screen (events + ambient bed per stage) and phones (light, mute toggle)
 - [ ] Redeploy main to Azure and run the full Azure check (selfie → face, director breaks rooms, results file, podium)
-- [ ] Y9 load test with simulated phones (the number for "what saturates first")
+- [x] Y9 load test with simulated phones, in Azure, 14 Dec (`tools/azure-e2e.mjs`; result in README section 8)
 - [ ] B1 talk + backup recording · B2 Q&A drill
 ### 30 Nov → 14 Dec
 Back-end refinement (cleanup + asteroid-feed functions, kill-a-replica test, X-ray view of the architecture), cost estimate vs actual, README report (11 sections).
@@ -116,7 +116,7 @@ Back-end refinement (cleanup + asteroid-feed functions, kill-a-replica test, X-r
 1. **Flight stage:** gunners shoot, engineers fix, roles swap at half time. *Replaced 28 Nov by the ship voyage (GAME.md stage 2); Flight is deleted.*
 2. **5-minute game in the 8-minute slot:** stays 5 minutes; we have some leeway on time.
 3. **Faces (changed 27 Nov, late):** 2D. The selfie is drawn flat on a round head, in every stage, on a pixel-art body. (3D heads were built and then dropped.)
-4. **Ship layout (changed 28 Nov, Tal):** the game uses Ship design V1 and its floor plan, nose to the right (`src/game-server/public/ship`), in place of the upright rocket plan of 27 Nov. The V1 plan was traced from a reference image that was never recorded: **TODO, source unknown** (see `src/game-server/public/ship/README.md`, "Layout and source").
+4. **Ship layout (changed 28 Nov, Tal):** the game uses Ship design V1 and its floor plan, nose to the right (`src/game-server/public/ship`), in place of the upright rocket plan of 27 Nov. The V1 plan was traced from a reference image that was never recorded: **source not recorded, to be confirmed by Tal (stated in the README, section 9)** (see `src/game-server/public/ship/README.md`, "Layout and source").
 5. **Azure account:** first Yasen's; now **Tal's** (CONTEXT.md 18). The handout requires ONE member's subscription; we do not split across two.
 6. **Group:** the two of us.
 9. **Mobile only (Yasen, 28 Nov):** players use their phones; the only other screen is one big screen on the projector (plus the host page).

@@ -33,7 +33,7 @@ For pictures: `?shot=ship`, `alarm`, `front`, `middle` or `rear` draws one still
 
 ## The art
 
-Ship design V1 by Tal (FTL-inspired: layered hull plates, tiled floors, sliding orange doors, furniture in all 13 rooms, small crew, fault alarm), on its own floor plan. The plan was traced from a reference image that is not yet cited: see "Layout and source" below.
+Ship design V1 by Tal (FTL-inspired: layered hull plates, tiled floors, sliding orange doors, furniture in all 13 rooms, small crew, fault alarm), on its own floor plan. The room layout was traced from a reference image whose origin was not recorded (stated openly, not invented): see "Layout and source" below.
 
 ```js
 import { createShipArt } from "./art/renderer.js";
@@ -80,7 +80,7 @@ After editing the map, open the demo and run `ship.unreachable()` in the browser
 
 ## Layout and source
 
-**Citation: TODO, source unknown.** The floor plan the game uses (Ship design V1's, from 28 Nov) goes back to the first ship map, commit `fe00872` (Tal, 27 Nov 2026, "Walkable ship map from our blueprint"). That map was converted from the team's design-tool export, whose caption read **"traced from image"**. Which image it was traced from was never written down: not in the docs, the commits or the reference lists (`docs/design/ship-references.md`, `ftl-references.html`, `art-styles.html` name the boards we looked at, not this image). Before submission: whoever made the blueprint names the image (title, author, link, licence) here and in `docs/PLAN.md` §9.4, or we move the art to our own floor plan. From 27 to 28 Nov the game briefly used our own generated rocket plan instead (`a2e4172` to `59f2961`).
+**Citation: the source of the traced image was not recorded and cannot be found in the repository; Tal, who made the blueprint, is asked to confirm it.** The floor plan the game uses (Ship design V1's, from 28 Nov) goes back to the first ship map, commit `fe00872` (Tal, 27 Nov 2026, "Walkable ship map from our blueprint"). That map was converted from the team's design-tool export, whose caption read **"traced from image"**. Which image it was traced from was never written down: not in the docs, the commits or the reference lists (`docs/design/ship-references.md`, `ftl-references.html`, `art-styles.html` name the boards we looked at, not this image). Only the arrangement of rooms follows that image; every pixel of the art, the 13 rooms' names, stations and furniture are our own code and design. If the image is named later, add its title, author, link and licence here and in `docs/PLAN.md` §9.4, or replace the layout with our own (`tools/gen_ship.py` generates one). From 27 to 28 Nov the game briefly used our own generated rocket plan instead (`a2e4172` to `59f2961`).
 
 Checks run on it: `node tools/check_ship.mjs` (no unreachable rooms or stations, every station inside its room, 40 spawn points in the Commons) and the reach test in `game.test.js`.
 

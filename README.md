@@ -110,7 +110,8 @@ az account set --subscription "<subscription id>"
 cp terraform.tfvars.example terraform.tfvars
 # edit terraform.tfvars: subscription_id and budget_email. If your subscription does not allow
 # germanywestcentral, also set location (list yours: see infra/README.md "Pick a region").
-./up.sh
+# To keep a second copy beside another one (e.g. a test), also set resource_group = "<a new name>".
+./up.sh   # Terraform shows its plan twice and waits for you to type yes each time
 ```
 
 `up.sh` creates the registry, builds and pushes the image, creates everything else, deploys the three functions and
@@ -137,7 +138,7 @@ cold start), then back to 0. Details, every step `up.sh` runs, and how to add a 
 Without Azure there are no face pictures or director; the game still runs.
 
 **Tests:** `npm test` in `src/game-server` (50 tests, including a scan that fails if a secret or a never-commit file
-is tracked) and in `src/functions` (6 tests). All pass (30 Nov 2026).
+is tracked) and in `src/functions` (6 tests). All pass (14 Dec 2026).
 
 ## 5. Cost
 
@@ -162,17 +163,44 @@ while nobody plays is the registry's day rate (≈ €0.15 a day), which `./down
 the Container Apps *Environment Management Hour* (USD 0.10/h, ~€65 a month), which by the pricing page applies only
 to the Dedicated plan; we use Consumption only.
 
-**What we actually spent:**
+**What we actually spent** (Cost Management, `az rest` POST to `Microsoft.CostManagement/query`, ActualCost, read 14 Dec 2026
+in the host's Azure for Students subscription; the same figures as the portal, billing currency EUR):
 
-| When | Figure | Source |
+| Meter category (resource group `ground-control-rg`) | 28 Nov - 14 Dec | Share |
 |--|--|--|
-| 29 Nov, 01:47 | $1.67 in total since the first deploy | Azure for Students credit, as recorded in our 30 Nov deck |
-| 30 Nov | 1.05 (billing currency of the subscription) for 30 Nov only | Budget `ground-control-budget` (80/month), "current spend". The resource group was recreated on 30 Nov, so this covers that one day |
-| Project total | **TODO**: read from the Azure for Students credit page before 14 Dec | Cost Management's usage API returned nothing for this Azure for Students subscription, so the credit page is the source |
+| Container Registry (Basic, day rate) | **€2.26** | 70 % |
+| Container Apps (the game-server's vCPU and memory seconds) | **€0.86** | 27 % |
+| Storage (blobs and queues) | €0.09 | 3 % |
+| Functions, Event Grid, Log Analytics, bandwidth, App Service plan | €0.00 | 0 % |
+| **Total, `ground-control-rg`, 17 days** | **€3.21** | |
 
-**Why they differ:** the estimate is a whole month with the group up for 30 days and 40 hours of play; we deployed
-for a few days at a time and ran `./down.sh` between sessions, so the registry day rate and log ingestion ran for days,
-not a month, and the game server sat at zero replicas almost all the time. A full comparison waits for the TODO above.
+Other resource groups in the same subscription are not ours (a CRM for another project, class exercises) and are not
+counted. A one-day fresh-clone test group from earlier cost €0.004. Daily cost of the group while idle is **€0.15** (the
+registry); the rest came from play: 28-29 Nov €0.52-0.54 a day (deploys, tests, rehearsals), 30 Nov €0.06 (the class demo, one
+game with 18 players), then €0.15-0.16 a day. Earlier figures: $1.67 in total at 29 Nov 01:47 (the credit page, from our
+30 Nov deck) and 1.05 for 30 Nov in the budget view. **The submission test of 14 Dec** (a full second deployment in
+`gc-submit-test-rg`, one full game, a load test) is described in [docs/SUBMISSION-CHECK-2026-12-14.md](docs/SUBMISSION-CHECK-2026-12-14.md);
+its cost shows up in Cost Management a day or two late and is not in the table above.
+
+Why the usage API looked empty before: `az consumption usage list` returns `pretaxCost: None` for this subscription type;
+the query API above returns real numbers.
+
+**Why estimate and actual differ.** The estimate (€4.6 with free grants, €17.2 without) is a whole 30-day month with 40
+hours of play; the actual €3.21 is 17 days. Line by line:
+
+- **Registry: €2.26 actual, €4.49 a month estimated.** The same price (≈ €0.15 a day); we simply had it for 17 days, not 30.
+  It bills around the clock and is **70 % of everything we spent**: for a system that is idle most of the time, the always-on
+  Basic registry costs more than all the compute.
+- **Container Apps: €0.86 actual, €0 (with grants) to €3.88 (without) estimated.** At the estimate's own rate (€3.88 for
+  40 h) €0.86 is about 9 hours of running time if no free grant applied. We did not log the hours, so we cannot say whether the
+  student subscription applied the free grant; the actual sits between the two estimate columns. The server was at zero
+  replicas whenever nobody played.
+- **Storage €0.09 actual, ≈ €0.15 estimated; Functions, Event Grid, Log Analytics, bandwidth €0.00.** Selfies live seconds, so
+  storage stays tiny, and the free grants on these services covered our small volume (the cap of 0.1 GB a day on logs was never
+  near).
+- **Projection for 30 days with the same pattern:** about €5.5 (registry 30 × €0.15 plus the €0.95 of everything else), a bit
+  above the "with free grants" estimate of €4.6 because the first days were rehearsals and deploys beyond the 40 hours
+  assumed. **All of it is far below the €80 budget and the credit.**
 
 ## 6. Reliability
 
@@ -216,6 +244,10 @@ game lives in **one replica's memory**, so a restart loses that game (see 9).
 Application Insights showed 50 function runs, all successful (17 avatar, 32 director, 1 debrief), and debrief wrote
 `results/<missionId>.json`.
 
+**Evidence from the reproducibility test (14 Dec 2026):** a fresh clone deployed with `./up.sh` into a new resource group in about
+10 minutes; one full game (6 phones with selfies + 12 bots) ended with avatar 6/6, director 32/32 and debrief 1/1 runs successful, the
+result file in `results/`, and every queue and poison queue empty ([docs/SUBMISSION-CHECK-2026-12-14.md](docs/SUBMISSION-CHECK-2026-12-14.md)).
+
 ## 7. Security
 
 **Where secrets live: there are none.** Every service-to-service call uses a managed identity. Both storage accounts
@@ -258,23 +290,31 @@ unguessable address. Anyone can skip the selfie.
 
 ## 8. Scale
 
-**What saturates first: the single game-server replica's broadcast.** The game rules are cheap (0.1–0.2 ms per
-100 ms tick for 30–120 players), but every page gets the whole state 10 times a second, so traffic grows with
-players². Measured with bots on a laptop (30 Nov, Node 24, full 320 s games), per lobby:
+**What saturates first: the one node.js thread of the single game-server replica (1 vCPU), at about 10 full lobbies.**
+Measured on 14 Dec in Azure itself (a load generator container in the same environment and region; each lobby = 60 real
+WebSocket phones with compressed state + 60 bots = 120 players, all playing; full method and logs:
+[docs/SUBMISSION-CHECK-2026-12-14.md](docs/SUBMISSION-CHECK-2026-12-14.md), tool `tools/azure-e2e.mjs`):
 
-| Players | State as text | Compressed | Sent per second, text → compressed | Compress time per tick |
+| Lobbies | Players | WebSockets | State frames a second per phone (10 = perfect) | Server CPU, peak of 1 vCPU |
 |--|--|--|--|--|
-| 30 | 10.6 KB | 1.5 KB | 3.25 → 0.46 MB/s | 0.48 ms |
-| 60 | 17.2 KB | 2.0 KB | 10.6 → 1.26 MB/s | 0.70 ms |
-| 120 (the cap per lobby) | 30.7 KB | 3.0 KB | 37.7 → 3.75 MB/s | 1.03 ms |
+| 1 | 120 | 60 | 9.9 | 16 % |
+| 3 | 360 | 180 | 9.8 | 39 % |
+| 6 | 720 | 360 | 9.6 | 68 % |
+| **10** | **1,200** | **600** | **9.0** | **86 %** |
+| 15 | 1,800 | 900 | 8.2 | 88 % |
+| 17 | 2,040 | 1,020 | server crashed | 88 % |
 
-We built the first fix already: numbers rounded and the state compressed **once per tick** (7–10× less leaving the
-replica). The server allows 20 lobbies of up to 120 players; 20 full lobbies would spend about 20 ms of every 100 ms
-tick compressing and send about 75 MB/s (20 × 3.75, plus one copy per big screen). The class demo (18 players) was far
-below that. **TODO:** the break point on a real Container Apps replica is not measured; it needs the load test with
-simulated phones in Azure (task Y9). What we would do next, in order: send each phone only its own team's part of
-the state; then move the connections and fan-out out of the process to **Azure Web PubSub** (AWS: API Gateway
-WebSockets) and the game state to a shared store, which is what allows more than one replica.
+- **Number to remember: about 600 phones in 10 full lobbies is where the CPU reaches 86 % and phones start receiving fewer
+  than 10 updates a second.** A real class is one lobby of at most 120, which used **16 %**: six times headroom.
+- **Hard ceiling: about 1,000 simultaneous WebSockets.** At 17 lobbies the server ran out of open files (`getaddrinfo EMFILE`,
+  the container's default limit is 1,024), restarted 19 seconds later, every running game was lost and new connections got
+  502. Memory was never the problem (0.38 GB of 2 GiB).
+- The earlier laptop numbers (30 Nov: state 10.6 to 30.7 KB as text, 1.5 to 3.0 KB compressed, 3.75 MB/s per lobby of 120) still
+  explain *why* traffic grows with players squared; the first fix (numbers rounded, state compressed once per tick, 7 to 10 times less
+  traffic) is built.
+- What we would do next, in order: refuse new sockets above ~900 with a "server full" message instead of crashing (a few lines);
+  send each phone only its own team's part of the state; then move the connections and fan-out to **Azure Web PubSub**
+  (AWS: API Gateway WebSockets) and the game state to a shared store, which is what allows more than one replica.
 
 ## 9. Limitations
 
@@ -282,12 +322,12 @@ WebSockets) and the game state to a shared store, which is what allows more than
 |--|--|
 | **One replica, game state in memory.** A restart, a redeploy or scaling to zero during a game loses that game; players rejoin a new lobby. `max_replicas = 1` on purpose: a second replica would run a second, separate game | Azure Web PubSub for the connections, state in Redis or a document store, then several replicas |
 | **Cold start.** With `min_replicas = 0` (the default, costs nothing idle) the first request after idle took **6.7 s** (measured 30 Nov), the next ones ~0.2 s. Functions also cold-start on the first message after a quiet spell | `min_replicas = 1` during events (already a one-line setting); a warm-up call when a lobby opens |
-| **Load not tested in Azure.** The scale numbers above come from a laptop | The load test with simulated phones (Y9) |
-| **Ship floor plan source not cited.** It was traced from a reference image that was never recorded. **TODO:** name the image (title, author, link, licence) in [src/game-server/public/ship/README.md](src/game-server/public/ship/README.md) "Layout and source", or move the art to our own floor plan | Our own floor plan |
+| **Break point known, not removed.** About 1,000 WebSockets (10 lobbies is the comfortable edge) on one replica; beyond that the process crashes on the file-descriptor limit and loses every running game | A "server full" refusal at ~900 sockets, then Web PubSub and several replicas (section 8) |
+| **Ship floor plan: origin of the layout not recorded.** The arrangement of the 13 rooms was traced by Tal from a reference image whose title, author and licence were not written down and cannot be found in the repository; Tal is asked to confirm it. The pixel art, room names, stations and furniture are our own code | Name the image, or replace the layout with our own (`tools/gen_ship.py` generates one) |
 | **Moles are switched off** (`moles: false` in `game.js`): built and tested, but left out of the demo game | Turn them on after playtesting |
 | **Anyone with the address can open a lobby**, up to 20 per server; idle lobbies close after 10 minutes. No sign-in | A per-address limit, or sign-in for hosts |
 | **Results hold player names and never expire** | A lifecycle rule on `results/`, or names dropped from the file |
-| **Spend reporting.** Cost Management returns nothing for Azure for Students; the budget only warns, it stops nothing | Read the credit page; a scheduled check that runs `./down.sh` past a threshold |
+| **Spend reporting.** The budget only warns, it stops nothing; `az consumption usage list` shows no cost for this subscription type, the Cost Management query API does (section 5) | A scheduled check that runs `./down.sh` past a threshold |
 | **Phones need https for camera, shake and tilt**, so local play over http uses arrow keys | — (Azure serves https) |
 | **Teammates cannot run the full deploy.** Contributor cannot create role assignments, and the Contributor grant must be re-added after each redeploy (the group is recreated) | A long-lived group for people and roles, separate from the one `down.sh` deletes |
 

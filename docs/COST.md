@@ -129,7 +129,7 @@ replica must send (state × 10 per second × every connected page):
 
 The game rules are cheap; the **broadcast grows with players²** and is the first thing to saturate the single
 replica (its network and the CPU spent in `ws.send`). The exact break point on a Container Apps replica is
-**not measured yet** (task Y9: load test with simulated phones in Azure). What we would do: round the numbers and compress the
+**measured on 14 Dec in Azure** (README section 8 and docs/SUBMISSION-CHECK-2026-12-14.md): the replica's single thread reaches 86 % CPU at 10 full lobbies (1,200 players) and it crashes at about 1,000 WebSockets (file-descriptor limit); one lobby of 120 uses 16 %. What we would do: round the numbers and compress the
 state **once per tick** (built 30 Nov on branch `compress-state`, measured below), then send each phone only its own team; and only then scale out, which first needs the connections and fan-out out
 of the process (Azure Web PubSub), because a second replica today would run a second, separate game.
 
